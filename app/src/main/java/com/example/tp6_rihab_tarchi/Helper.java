@@ -1,5 +1,4 @@
 package com.example.tp6_rihab_tarchi;
-
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
@@ -35,22 +34,35 @@ public class Helper extends SQLiteOpenHelper {
 
     }
 
-    public void updateProduct(Produit p) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues cv = new ContentValues();
-        cv.put("nom", p.getNom());
-        cv.put("prix", p.getPrix());
+    public void updateProduct(Produit p){
+        SQLiteDatabase db=this.getWritableDatabase();
+        ContentValues cv= new ContentValues();
+        cv.put("nom",p.getNom());
+        cv.put("prix",p.getPrix());
         //invocation de la méthode update
-        db.update("produit", cv, "_id=?", new String[]{String.valueOf(p.getId())});
+        db.update("produit",cv, "_id=?",new String[]{ String.valueOf(p.getId())});
         db.close();
 
 
     }
-
-    public void deleteProduct(int id) {
+    public void deleteProduct(int id){
         //Créer une instance de SQLiteDatabase
-        SQLiteDatabase db = this.getWritableDatabase();
-        db.delete("produit", "_id=?", new String[]{String.valueOf(id)});
+        SQLiteDatabase db=this.getWritableDatabase();
+        db.delete("produit", "_id=?",new String[]{String.valueOf(id)} );
         db.close();
+    }
+    public Cursor getAllProducts(){
+        SQLiteDatabase db=this.getReadableDatabase();
+        //stocker le resultat de la requete select dans cursor
+        Cursor c=db.rawQuery("SELECT * FROM produit",null);
+        return c;
+    }
+    public Produit getOneProduct(int id){
+        SQLiteDatabase db=this.getReadableDatabase();
+        Cursor c = db.query("produit",new String[]{"_id","nom","prix"},"_id=?",
+                new String[]{String.valueOf(id)},null,null,null);
+        c.moveToFirst();
+        Produit p=new Produit(c.getInt(0), c.getString(1),c.getDouble(2) );
+        return p;
     }
 }
